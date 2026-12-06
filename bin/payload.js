@@ -452,14 +452,10 @@ if (!win.__antigravityRtlHooked) {
                         .prose, [data-testid="chat-message"], .markdown-body, .leading-relaxed, [contenteditable="true"], [contenteditable="true"] p {
                             font-size: \${fs}px !important;
                         }
-                        p, li, blockquote, h1, h2, h3, h4, h5, h6, ul, ol {
+                        p, li, blockquote, h1, h2, h3, h4, h5, h6, ul, ol,
+                        [data-testid="user-input-step"] .whitespace-pre-wrap {
                             unicode-bidi: plaintext;
                             text-align: start;
-                        }
-                        p[dir="rtl"], li[dir="rtl"], blockquote[dir="rtl"],
-                        h1[dir="rtl"], h2[dir="rtl"], h3[dir="rtl"], h4[dir="rtl"], h5[dir="rtl"], h6[dir="rtl"] {
-                            direction: rtl;
-                            text-align: right;
                         }
                         .prose > *, [data-testid="chat-message"] > *, .markdown-body > * {
                             unicode-bidi: plaintext;
@@ -469,9 +465,30 @@ if (!win.__antigravityRtlHooked) {
                             unicode-bidi: plaintext;
                             text-align: start;
                         }
+                        p[dir="rtl"], li[dir="rtl"], blockquote[dir="rtl"], ul[dir="rtl"], ol[dir="rtl"],
+                        h1[dir="rtl"], h2[dir="rtl"], h3[dir="rtl"], h4[dir="rtl"], h5[dir="rtl"], h6[dir="rtl"],
+                        [data-testid="user-input-step"] .whitespace-pre-wrap[dir="rtl"],
+                        div:has(> [role="radiogroup"])[dir="rtl"],
                         label[for^="ask-opt-"][dir="rtl"] {
                             direction: rtl;
                             text-align: right;
+                            unicode-bidi: isolate;
+                        }
+                        p[dir="ltr"], li[dir="ltr"], blockquote[dir="ltr"], ul[dir="ltr"], ol[dir="ltr"],
+                        h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"], h5[dir="ltr"], h6[dir="ltr"],
+                        [data-testid="user-input-step"] .whitespace-pre-wrap[dir="ltr"],
+                        div:has(> [role="radiogroup"])[dir="ltr"],
+                        label[for^="ask-opt-"][dir="ltr"] {
+                            direction: ltr;
+                            text-align: left;
+                            unicode-bidi: isolate;
+                        }
+                        [dir="rtl"] [data-rtl-isolate="true"] {
+                            unicode-bidi: isolate;
+                        }
+                        [dir="rtl"] [dir="ltr"] {
+                            direction: ltr;
+                            unicode-bidi: isolate;
                         }
                         textarea[data-testid="ask-question-writein"] {
                             unicode-bidi: plaintext;
@@ -584,12 +601,14 @@ if (!win.__antigravityRtlHooked) {
                         .md-table-host table[dir="rtl"] th,
                         .md-table-host table[dir="rtl"] td {
                             text-align: right !important;
+                            unicode-bidi: isolate !important;
                         }
                         table[dir="ltr"] th,
                         table[dir="ltr"] td,
                         .md-table-host table[dir="ltr"] th,
                         .md-table-host table[dir="ltr"] td {
                             text-align: left !important;
+                            unicode-bidi: isolate !important;
                         }
                         
                         /* Thinking Blocks (Keep LTR) */
@@ -656,6 +675,16 @@ if (!win.__antigravityRtlHooked) {
                         [contenteditable="true"], [contenteditable="true"] p {
                             unicode-bidi: plaintext !important;
                             text-align: start !important;
+                        }
+                        [contenteditable="true"] p[dir="rtl"] {
+                            direction: rtl !important;
+                            text-align: right !important;
+                            unicode-bidi: isolate !important;
+                        }
+                        [contenteditable="true"] p[dir="ltr"] {
+                            direction: ltr !important;
+                            text-align: left !important;
+                            unicode-bidi: isolate !important;
                         }
 
                         /* File chips, mentions, and decorator pills in composer must remain strictly LTR */
@@ -861,6 +890,7 @@ if (!win.__antigravityRtlHooked) {
 
                 function clearRTL() {
                     if (rtlStyle.parentNode) rtlStyle.parentNode.removeChild(rtlStyle);
+                    window.__antigravityRtlCore.clearInlineTokens();
                     document.querySelectorAll('[dir]').forEach(el => {
                         el.removeAttribute('dir');
                     });

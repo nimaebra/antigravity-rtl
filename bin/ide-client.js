@@ -161,7 +161,8 @@
                     font-size: ${state.fs}px !important;
                 }
 
-                p, h1, h2, h3, h4, h5, h6, ul, ol {
+                p, h1, h2, h3, h4, h5, h6, ul, ol,
+                [data-testid="user-input-step"] .whitespace-pre-wrap {
                     unicode-bidi: plaintext;
                     text-align: start;
                 }
@@ -173,9 +174,37 @@
                     unicode-bidi: plaintext;
                     text-align: start;
                 }
+                p[dir="rtl"], li[dir="rtl"], blockquote[dir="rtl"], ul[dir="rtl"], ol[dir="rtl"],
+                h1[dir="rtl"], h2[dir="rtl"], h3[dir="rtl"], h4[dir="rtl"], h5[dir="rtl"], h6[dir="rtl"],
+                [data-testid="user-input-step"] .whitespace-pre-wrap[dir="rtl"],
+                div:has(> [role="radiogroup"])[dir="rtl"],
                 label[for^="ask-opt-"][dir="rtl"] {
                     direction: rtl;
                     text-align: right;
+                    unicode-bidi: isolate;
+                }
+                p[dir="ltr"], li[dir="ltr"], blockquote[dir="ltr"], ul[dir="ltr"], ol[dir="ltr"],
+                h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"], h5[dir="ltr"], h6[dir="ltr"],
+                [data-testid="user-input-step"] .whitespace-pre-wrap[dir="ltr"],
+                div:has(> [role="radiogroup"])[dir="ltr"],
+                label[for^="ask-opt-"][dir="ltr"] {
+                    direction: ltr;
+                    text-align: left;
+                    unicode-bidi: isolate;
+                }
+                [dir="rtl"] strong:not([dir]):not([data-rtl-isolate]),
+                [dir="rtl"] b:not([dir]):not([data-rtl-isolate]),
+                [dir="rtl"] em:not([dir]):not([data-rtl-isolate]),
+                [dir="rtl"] a:not([dir]):not([data-rtl-isolate]) {
+                    unicode-bidi: normal;
+                }
+                [dir="rtl"] [data-rtl-isolate="true"],
+                [dir="rtl"] [dir="auto"] {
+                    unicode-bidi: isolate;
+                }
+                [dir="rtl"] [dir="ltr"] {
+                    direction: ltr;
+                    unicode-bidi: isolate;
                 }
                 textarea[data-testid="ask-question-writein"] {
                     unicode-bidi: plaintext;
@@ -220,12 +249,14 @@
                 .md-table-host table[dir="rtl"] th,
                 .md-table-host table[dir="rtl"] td {
                     text-align: right !important;
+                    unicode-bidi: isolate !important;
                 }
                 table[dir="ltr"] th,
                 table[dir="ltr"] td,
                 .md-table-host table[dir="ltr"] th,
                 .md-table-host table[dir="ltr"] td {
                     text-align: left !important;
+                    unicode-bidi: isolate !important;
                 }
 
                 /* Thinking Blocks (Keep LTR) */
@@ -249,6 +280,16 @@
                 [contenteditable="true"], [contenteditable="true"] p {
                     unicode-bidi: plaintext !important;
                     text-align: start !important;
+                }
+                [contenteditable="true"] p[dir="rtl"] {
+                    direction: rtl !important;
+                    text-align: right !important;
+                    unicode-bidi: isolate !important;
+                }
+                [contenteditable="true"] p[dir="ltr"] {
+                    direction: ltr !important;
+                    text-align: left !important;
+                    unicode-bidi: isolate !important;
                 }
 
                 /* File chips, mentions, and decorator pills in composer must remain strictly LTR */
@@ -371,6 +412,7 @@
         // Input & DOM Direction Logic
         function updateDir() {
             if (!state.isRTL) {
+                window.__antigravityRtlCore.clearInlineTokens();
                 document.querySelectorAll(`
                     .prose > *, [data-testid="chat-message"] > *, .markdown-body > *,
                     .leading-relaxed > *, [data-testid="conversation-view"] p, [data-testid="conversation-view"] li,

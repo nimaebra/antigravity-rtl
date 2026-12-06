@@ -366,6 +366,31 @@
                     unicode-bidi: plaintext;
                     text-align: start;
                 }
+                p[dir="rtl"], li[dir="rtl"], blockquote[dir="rtl"], ul[dir="rtl"], ol[dir="rtl"],
+                h1[dir="rtl"], h2[dir="rtl"], h3[dir="rtl"], h4[dir="rtl"], h5[dir="rtl"], h6[dir="rtl"],
+                .user-message-text[dir="rtl"], .reasoning-text[dir="rtl"], .suggested-prompt-main[dir="rtl"],
+                .prose > [dir="rtl"], .markdown-body > [dir="rtl"], [data-testid*="message"] > [dir="rtl"],
+                [contenteditable="true"] p[dir="rtl"] {
+                    direction: rtl;
+                    text-align: right;
+                    unicode-bidi: isolate;
+                }
+                p[dir="ltr"], li[dir="ltr"], blockquote[dir="ltr"], ul[dir="ltr"], ol[dir="ltr"],
+                h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"], h5[dir="ltr"], h6[dir="ltr"],
+                .user-message-text[dir="ltr"], .reasoning-text[dir="ltr"], .suggested-prompt-main[dir="ltr"],
+                .prose > [dir="ltr"], .markdown-body > [dir="ltr"], [data-testid*="message"] > [dir="ltr"],
+                [contenteditable="true"] p[dir="ltr"] {
+                    direction: ltr;
+                    text-align: left;
+                    unicode-bidi: isolate;
+                }
+                [dir="rtl"] [data-rtl-isolate="true"] {
+                    unicode-bidi: isolate;
+                }
+                [dir="rtl"] [dir="ltr"] {
+                    direction: ltr;
+                    unicode-bidi: isolate;
+                }
                 /* Sidebar (sessions & projects) and tabs: Persian font + RTL bidi order, left-aligned */
                 .project-sidebar, .project-sidebar *:not(pre):not(code),
                 .settings-sidebar, .settings-sidebar *:not(pre):not(code),
@@ -400,6 +425,7 @@
 
         function updateDir() {
             if (!state.isRTL) {
+                window.__antigravityRtlCore.clearInlineTokens();
                 document.querySelectorAll(`${BLOCKS}, ${INPUTS}`).forEach(node => {
                     if (node.closest(EXCLUDE)) return;
                     if (node.getAttribute('dir') !== 'ltr') node.setAttribute('dir', 'ltr');

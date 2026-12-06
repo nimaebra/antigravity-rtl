@@ -170,6 +170,8 @@ test('IDE: a patched main.js is never backed up, so restore removes the hook', a
 
     const client = fs.readFileSync(path.join(appDir, 'out', 'antigravity-rtl-client.js'), 'utf8');
     assert.ok(client.startsWith(fs.readFileSync(path.join(BIN, 'rtl-core.js'), 'utf8')));
+    assert.match(client, /strong:not\(\[dir\]\):not\(\[data-rtl-isolate\]\)/);
+    assert.match(client, /table\[dir="rtl"\] th[\s\S]*?unicode-bidi:\s*isolate\s*!important/);
     assert.doesNotThrow(() => new vm.Script(client.replaceAll('__FONT_BASE64__', '').replaceAll('__RTL_CONFIG__', '{}')));
 
     assert.equal(await restoreIde(appDir, { exitOnError: false }), true);
